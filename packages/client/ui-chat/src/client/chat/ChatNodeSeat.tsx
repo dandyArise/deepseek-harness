@@ -160,6 +160,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
       data-chat-group-part={groupPart}
       data-chat-flow-kind={routedNode.kind}
       data-chat-turn={turn}
+      data-chat-source-provider={sourceOf(routedNode)?.provider}
+      data-chat-source-model={sourceOf(routedNode)?.model}
       data-turn-process-member={processMember || undefined}
       data-turn-process-hidden={processHidden || undefined}
     >
@@ -177,3 +179,11 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
     </div>
   )
 })
+
+/** Provider route of an Assistant step, exposed for host-side presentation (agent badges). */
+function sourceOf(node: { readonly data?: unknown }): { provider: string; model: string } | undefined {
+  const source = (node.data as { source?: { provider?: unknown; model?: unknown } } | undefined)?.source
+  return typeof source?.provider === 'string' && typeof source.model === 'string'
+    ? { provider: source.provider, model: source.model }
+    : undefined
+}

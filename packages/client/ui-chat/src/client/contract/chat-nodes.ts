@@ -43,6 +43,14 @@ export interface AssistantChatData {
   readonly time: number
   readonly usage?: unknown
   readonly finalNode?: AssistantMessageNode
+  /** Model that produced the settled message (provider route), when the event records it. */
+  readonly source?: AssistantMessageSource
+}
+
+/** Provider route recorded on `assistant/message` (`message.source`). */
+export interface AssistantMessageSource {
+  readonly provider: string
+  readonly model: string
 }
 
 /** Settled or interrupted Assistant payload with its durable presentation node. */

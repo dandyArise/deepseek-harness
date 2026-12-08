@@ -170,6 +170,14 @@ function updateChunk(
   }
 }
 
+function messageSource(state: AssistantState): { source: { provider: string; model: string } } | undefined {
+  const event = state.final?.event
+  if (event?.type !== 'assistant/message') return undefined
+  const source = (event.data.message as { source?: { kind?: string; provider?: unknown; model?: unknown } }).source
+  if (typeof source?.provider !== 'string' || typeof source.model !== 'string') return undefined
+  return { source: { provider: source.provider, model: source.model } }
+}
+
 function settleMessage(
   state: AssistantState,
   match: ConversationMatch,
@@ -289,6 +297,7 @@ function projectAssistant(context: ConversationNodeContext<AssistantState>): Ass
       time,
       ...state.usage === undefined ? {} : { usage: state.usage },
       ...settled === undefined ? {} : { finalNode: settled },
+      ...messageSource(state) ?? {},
     },
   }
 }
