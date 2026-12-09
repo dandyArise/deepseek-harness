@@ -560,6 +560,18 @@ describe('WorkspaceRegistry create and lookup', () => {
     expect(result.deleteLog.mock.calls.map(([id]) => id)).toEqual(['child', 'parent'])
   })
 
+  it('also deletes descendant sessions that were never attached to the group', async () => {
+    const dir = await makeDir('delete-unattached-child')
+    const elsewhere = await makeDir('delete-unattached-child-elsewhere')
+    const parent = header('parent', dir)
+    const child = { ...header('child', elsewhere), parentSession: parent.id }
+    const grandchild = { ...header('grandchild', elsewhere), parentSession: child.id }
+    const result = await harness({ sessions: [parent, child, grandchild] })
+    const workspace = await result.registry.create(dir)
+    await expect(result.registry.delete(workspace.id, { deleteSessions: true })).resolves.toBe(true)
+    expect(result.deleteLog.mock.calls.map(([id]) => id)).toEqual(['grandchild', 'child', 'parent'])
+  })
+
   it('refuses the whole group before deleting anything when a conversation is active', async () => {
     const dir = await makeDir('delete-active')
     const result = await harness({ sessions: [header('quiet', dir), header('busy', dir)] })

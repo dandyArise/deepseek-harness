@@ -339,9 +339,16 @@ export class WorkspaceRegistry extends Service {
       if (options.deleteSessions) {
         const pending = new Set(workspace.sessionIds)
         const headers = (await this.ctx.sessionPersistence.list()).map(row => row.header)
-        if (headers.some(header => header.parentSession !== undefined
-          && pending.has(header.parentSession) && !pending.has(header.id))) {
-          throw new Error('This workspace still has dependent sessions outside the group.')
+        // Sub-agent sessions are never attached to a workspace, yet they branch from its
+        // conversations: deleting the group deletes every transitive descendant too.
+        for (let grew = true; grew;) {
+          grew = false
+          for (const header of headers) {
+            if (header.parentSession !== undefined && pending.has(header.parentSession) && !pending.has(header.id)) {
+              pending.add(header.id)
+              grew = true
+            }
+          }
         }
         const sessionIds: SessionId[] = []
         // Delete dependent branches before their parent logs; detect cycles before writing.
