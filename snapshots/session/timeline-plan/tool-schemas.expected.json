@@ -564,7 +564,7 @@
           },
           "id": {
             "type": "string",
-            "description": "Existing tree ID. Required for select. The host assigns IDs on start."
+            "description": "Existing tree ID, for select only. Never pass id with start: the host creates the new ID."
           },
           "title": {
             "type": "string",
@@ -572,7 +572,7 @@
           },
           "description": {
             "type": "string",
-            "description": "For start only. Optional purpose, at most 320 characters."
+            "description": "For start only. Optional purpose in one or two sentences, at most 320 characters (longer text is cut)."
           }
         },
         "required": [

@@ -50,7 +50,7 @@ export function installTools(ctx: Context, config: Config, storage: TimelineStor
             action: { type: 'string', required: true, enum: ['start', 'select'] },
             id: {
               type: 'string',
-              description: 'Existing tree ID. Required for select. The host assigns IDs on start.',
+              description: 'Existing tree ID, for select only. Never pass id with start: the host creates the new ID.',
             },
             title: {
               type: 'string',
@@ -59,7 +59,7 @@ export function installTools(ctx: Context, config: Config, storage: TimelineStor
             },
             description: {
               type: 'string',
-              description: 'For start only. Optional purpose, at most 320 characters.',
+              description: 'For start only. Optional purpose in one or two sentences, at most 320 characters (longer text is cut).',
             },
           },
           output,
@@ -69,9 +69,9 @@ export function installTools(ctx: Context, config: Config, storage: TimelineStor
             if (!(await ctx.sessions.flush(session)))
               throw new TimelineError('Timeline requires durable session persistence', 'TIMELINE_PERSISTENCE')
             if (args.action === 'start') {
-              if (args.id?.trim()) throw new TimelineError('The host assigns new tree IDs')
+              // The host assigns new tree IDs: an id sent with start is ignored.
               const title = parseArgument(z.string().trim().min(1).max(120), args.title, 'title')
-              const description = parseArgument(z.string().trim().max(320), args.description ?? '', 'description')
+              const description = parseArgument(z.string().trim().max(320), (args.description ?? '').trim().slice(0, 320), 'description')
               const id = treeId.parse(newId('tree', createHash('sha256').update(exec.callId).digest('hex')))
               await storage.append(session, 'plugin:timeline/tree', (state) => {
                 if (state.calls.some(call => call.id === exec.callId)) return
